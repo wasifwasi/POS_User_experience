@@ -1,0 +1,116 @@
+@import "tailwindcss";
+
+/* ───────────────── Site tokens (OKLCH) ─────────────────
+   Primary = the POS's own burnt orange (#c2410c). Bg pure white.
+   Strategy: committed — the orange carries the hero and role selection;
+   everything else stays quiet so the simulated product screens are the visuals. */
+:root {
+  --bg: oklch(1 0 0);
+  --surface: oklch(0.975 0.004 60);
+  --surface-2: oklch(0.945 0.006 60);
+  --line: oklch(0.90 0.008 60);
+  --ink: oklch(0.22 0.02 50);
+  --ink-2: oklch(0.36 0.02 50);
+  --muted: oklch(0.50 0.02 50);
+  --primary: oklch(0.55 0.17 45);
+  --primary-deep: oklch(0.42 0.13 45);
+  --primary-ink: oklch(0.32 0.10 45);
+  --primary-soft: oklch(0.95 0.03 55);
+  --on-primary: oklch(1 0 0);
+  --accent: oklch(0.45 0.09 195);        /* deep petrol — staff role, links */
+  --accent-soft: oklch(0.94 0.03 195);
+  --gold: oklch(0.72 0.14 80);           /* setup role */
+  --gold-soft: oklch(0.95 0.05 85);
+  --ok: oklch(0.52 0.15 150);
+  --ok-soft: oklch(0.94 0.05 150);
+  --warn: oklch(0.55 0.13 70);
+  --warn-soft: oklch(0.95 0.06 85);
+  --danger: oklch(0.55 0.20 28);
+  --danger-soft: oklch(0.95 0.03 28);
+
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow-1: 0 1px 2px oklch(0.2 0.02 50 / 0.06), 0 1px 3px oklch(0.2 0.02 50 / 0.08);
+  --shadow-2: 0 8px 24px -8px oklch(0.2 0.03 50 / 0.25), 0 2px 6px oklch(0.2 0.02 50 / 0.08);
+  --shadow-3: 0 30px 60px -20px oklch(0.2 0.03 50 / 0.35), 0 10px 20px -10px oklch(0.2 0.02 50 / 0.15);
+
+  --z-sticky: 20; --z-overlay: 30; --z-drawer: 40; --z-modal: 50; --z-toast: 60; --z-tip: 70;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --font-en: var(--font-bricolage), system-ui, sans-serif;
+  --font-ur: var(--font-nastaliq), "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", serif;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-deep: var(--primary-deep);
+  --color-primary-ink: var(--primary-ink);
+  --color-primary-soft: var(--primary-soft);
+  --color-on-primary: var(--on-primary);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-en);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+html[lang="ur"] body {
+  font-family: var(--font-ur);
+  line-height: 2;
+  font-size: 17px;
+}
+h1, h2, h3, h4 { text-wrap: balance; margin: 0; font-weight: 700; line-height: 1.12; letter-spacing: -0.02em; }
+html[lang="ur"] h1, html[lang="ur"] h2, html[lang="ur"] h3, html[lang="ur"] h4 { letter-spacing: 0; line-height: 1.7; }
+p { margin: 0; text-wrap: pretty; }
+a { color: inherit; }
+button { font: inherit; color: inherit; cursor: pointer; }
+input, select, textarea { font: inherit; }
+:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
+.prose { max-width: 66ch; }
+html[lang="ur"] .prose { max-width: 60ch; }
+
+/* Latin digits & Latin words inside Urdu keep a clean sans so numbers/codes stay legible */
+html[lang="ur"] .latin, html[lang="ur"] code, html[lang="ur"] .num { font-family: var(--font-en); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* ─────────── Site helpers ─────────── */
+.btn { display: inline-flex; align-items: center; gap: .5rem; padding: .7rem 1.15rem; border-radius: 999px; font-weight: 600; border: 1px solid transparent; transition: transform .25s var(--ease-out), background .2s, box-shadow .2s; min-height: 44px; }
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: var(--primary); color: var(--on-primary); box-shadow: 0 6px 16px -6px oklch(0.55 0.17 45 / 0.6); }
+.btn-primary:hover { background: var(--primary-deep); }
+.btn-ghost { background: transparent; border-color: var(--line); color: var(--ink); }
+.btn-ghost:hover { background: var(--surface); }
+.btn-light { background: var(--on-primary); color: var(--primary-ink); }
+.btn-light:hover { background: var(--primary-soft); }
+.btn[disabled] { opacity: .5; cursor: not-allowed; }
+.pill { display: inline-flex; align-items: center; gap: .4rem; padding: .2rem .65rem; border-radius: 999px; font-size: .8rem; font-weight: 600; }
+
+/* keyboard key */
+.kbd { display: inline-block; font-family: var(--font-en); font-size: .75rem; padding: 0 .4rem; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; background: var(--surface); line-height: 1.5; }
