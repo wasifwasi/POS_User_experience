@@ -3,14 +3,19 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSim } from '../SimContext';
 import { SimShell } from '../SimShell';
 import { Ic } from '../icons';
-import { ITEMS, CATEGORIES, type Item, type Category } from '@/lib/demoData';
+import { ITEMS, CATEGORIES, BUSINESS, type Item, type Category } from '@/lib/demoData';
+import { UNITS } from './SetupScreen';
 
 type Modal = null | { kind: 'add' } | { kind: 'edit'; id: number } | { kind: 'categories' };
 type Form = { name: string; sku: string; barcode: string; category: number; cost: string; price: string; tax: string; unit: string; stock: string; reorder: string; hasVariants: boolean; trackSerials: boolean };
 
-const blank: Form = { name: '', sku: '', barcode: '', category: 1, cost: '', price: '', tax: '', unit: 'pcs', stock: '', reorder: '', hasVariants: false, trackSerials: false };
+// The units this shop's business type offers (real app: config.units,
+// served from the backend's NICHE_UNITS). First one is the default a new
+// item gets -- not a hardcoded 'pcs'.
+const SHOP_UNITS = UNITS[BUSINESS.type];
+const blank: Form = { name: '', sku: '', barcode: '', category: 1, cost: '', price: '', tax: '', unit: SHOP_UNITS[0], stock: '', reorder: '', hasVariants: false, trackSerials: false };
 function fromItem(it: Item, lang: 'en' | 'ur'): Form {
-  return { name: it.name[lang], sku: it.sku, barcode: it.barcode, category: it.category, cost: String(it.cost), price: String(it.price), tax: '', unit: it.unit ?? 'pcs', stock: String(it.stock), reorder: String(it.reorder), hasVariants: !!it.hasVariants, trackSerials: !!it.trackSerials };
+  return { name: it.name[lang], sku: it.sku, barcode: it.barcode, category: it.category, cost: String(it.cost), price: String(it.price), tax: '', unit: it.unit ?? SHOP_UNITS[0], stock: String(it.stock), reorder: String(it.reorder), hasVariants: !!it.hasVariants, trackSerials: !!it.trackSerials };
 }
 
 export function InventoryScreen() {
@@ -55,11 +60,11 @@ export function InventoryScreen() {
   function save() {
     if (!form.name.trim() || !form.price) return;
     if (modal?.kind === 'edit') {
-      setItems((all) => all.map((i) => (i.id === modal.id ? { ...i, name: { ...i.name, [lang]: form.name }, sku: form.sku, barcode: form.barcode || i.barcode, category: form.category, cost: Number(form.cost) || 0, price: Number(form.price) || 0, unit: form.unit === 'pcs' ? undefined : form.unit, stock: form.trackSerials ? serials.filter((s) => s.status === 'in_stock').length : Number(form.stock) || 0, reorder: Number(form.reorder) || 0, hasVariants: form.hasVariants, trackSerials: form.trackSerials, variants, serials } : i)));
+      setItems((all) => all.map((i) => (i.id === modal.id ? { ...i, name: { ...i.name, [lang]: form.name }, sku: form.sku, barcode: form.barcode || i.barcode, category: form.category, cost: Number(form.cost) || 0, price: Number(form.price) || 0, unit: form.unit === SHOP_UNITS[0] ? undefined : form.unit, stock: form.trackSerials ? serials.filter((s) => s.status === 'in_stock').length : Number(form.stock) || 0, reorder: Number(form.reorder) || 0, hasVariants: form.hasVariants, trackSerials: form.trackSerials, variants, serials } : i)));
       say(ur ? 'آئٹم محفوظ ہو گیا۔' : 'Item saved.');
     } else {
       const id = Math.max(...items.map((i) => i.id)) + 1;
-      setItems((all) => [{ id, name: { en: form.name, ur: form.name }, sku: form.sku || `ITM-${id}`, barcode: form.barcode || `88060920${String(id).padStart(4, '0')}`, category: form.category, cost: Number(form.cost) || 0, price: Number(form.price) || 0, stock: Number(form.stock) || 0, reorder: Number(form.reorder) || 0, unit: form.unit === 'pcs' ? undefined : form.unit, hasVariants: form.hasVariants, trackSerials: form.trackSerials, color: '#7a6852', variants, serials }, ...all]);
+      setItems((all) => [{ id, name: { en: form.name, ur: form.name }, sku: form.sku || `ITM-${id}`, barcode: form.barcode || `88060920${String(id).padStart(4, '0')}`, category: form.category, cost: Number(form.cost) || 0, price: Number(form.price) || 0, stock: Number(form.stock) || 0, reorder: Number(form.reorder) || 0, unit: form.unit === SHOP_UNITS[0] ? undefined : form.unit, hasVariants: form.hasVariants, trackSerials: form.trackSerials, color: '#7a6852', variants, serials }, ...all]);
       say(ur ? 'آئٹم شامل ہو گیا — بارکوڈ خود بن گیا۔' : 'Item added — barcode created automatically.');
     }
     setModal(null); onEvent?.('inv.save');
@@ -123,7 +128,24 @@ export function InventoryScreen() {
                 </div>}
               </div>
               <div><label>{ur ? 'کیٹیگری' : 'Category'}</label><select value={form.category} onChange={(e) => f({ category: Number(e.target.value) })}>{cats.map((c) => <option key={c.id} value={c.id}>{t(c.name)}</option>)}</select></div>
-              <div><label>{ur ? 'یونٹ' : 'Unit'}</label><input type="text" className="latin" list="inv-units" value={form.unit} onChange={(e) => f({ unit: e.target.value })} /><datalist id="inv-units"><option value="pcs" /><option value="meter" /><option value="kg" /></datalist></div>
+              {/* Same control as the real item form: the business type's units in a
+                  dropdown (default = first), plus "Other..." for free text -- how a
+                  mobile shop still adds fabric by the meter. */}
+              <div data-spot="inv.unit">
+                <label>{ur ? 'کس یونٹ سے بکتا ہے' : 'Sold by (unit)'}</label>
+                {(() => {
+                  const isOther = !SHOP_UNITS.includes(form.unit);
+                  return (
+                    <>
+                      <select className="latin" value={isOther ? '__other' : form.unit} onChange={(e) => f({ unit: e.target.value === '__other' ? '' : e.target.value })}>
+                        {SHOP_UNITS.map((u) => <option key={u} value={u}>{u}</option>)}
+                        <option value="__other">{ur ? 'دیگر...' : 'Other...'}</option>
+                      </select>
+                      {isOther && <input type="text" className="latin" placeholder={ur ? 'مثلاً meter, kg' : 'e.g. meter, kg'} value={form.unit} onChange={(e) => f({ unit: e.target.value })} style={{ marginTop: 6 }} />}
+                    </>
+                  );
+                })()}
+              </div>
               <div data-spot="inv.modal.cost"><label>{ur ? 'آپ نے کتنے میں خریدا' : 'What you paid for it'}</label><input type="number" className="num" value={form.cost} onChange={(e) => f({ cost: e.target.value })} placeholder="0" /></div>
               <div data-spot="inv.modal.price"><label>{ur ? 'آپ کتنے میں بیچتے ہیں' : 'What you sell it for'}</label><input type="number" className="num" value={form.price} onChange={(e) => f({ price: e.target.value })} placeholder="0" />
                 {Number(form.cost) > 0 && Number(form.price) > 0 && <div className="s-help num">{ur ? 'منافع' : 'Margin'}: {money(Number(form.price) - Number(form.cost))} ({Math.round(((Number(form.price) - Number(form.cost)) / Number(form.price)) * 100)}%)</div>}</div>

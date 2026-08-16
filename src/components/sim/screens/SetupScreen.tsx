@@ -2,12 +2,17 @@
 import { useEffect, useState } from 'react';
 import { useSim } from '../SimContext';
 
-type BizType = 'retail' | 'clothing' | 'mobile_shop' | 'restaurant' | 'wholesale';
+type BizType = 'retail' | 'grocery' | 'clothing' | 'mobile_shop' | 'restaurant' | 'wholesale';
 type ModKey = 'item_variants' | 'serial_tracking' | 'quotations' | 'multi_location' | 'gift_cards' | 'restaurant_tables';
 type Mods = Record<ModKey, boolean>;
 
+// Mirrors the real backend's NICHE_LABELS / NICHE_PRESETS / NICHE_UNITS
+// (backend/src/config/configStore.js). Keep in step: the guide's principle
+// is "faithful to the real app", and this is the one screen where a
+// prospect sees what their business type will unlock.
 const TYPES: { v: BizType; en: string; ur: string }[] = [
   { v: 'retail', en: 'Retail shop', ur: 'ریٹیل دکان' },
+  { v: 'grocery', en: 'Grocery / general store', ur: 'گروسری / جنرل اسٹور' },
   { v: 'clothing', en: 'Clothing store', ur: 'کپڑوں کی دکان' },
   { v: 'mobile_shop', en: 'Mobile shop', ur: 'موبائل شاپ' },
   { v: 'restaurant', en: 'Restaurant', ur: 'ریسٹورنٹ' },
@@ -16,11 +21,22 @@ const TYPES: { v: BizType; en: string; ur: string }[] = [
 const NONE: Mods = { item_variants: false, serial_tracking: false, quotations: false, multi_location: false, gift_cards: false, restaurant_tables: false };
 const PRESETS: Record<BizType, Partial<Mods>> = {
   retail: { quotations: true },
+  grocery: {},
   clothing: { item_variants: true, quotations: true },
   mobile_shop: { item_variants: true, serial_tracking: true, quotations: true },
   restaurant: { quotations: true },
   wholesale: { item_variants: true, quotations: true },
 };
+// First entry = the default a new item gets; the rest are offered.
+export const UNITS: Record<BizType, string[]> = {
+  retail: ['pcs', 'box', 'pack', 'dozen', 'set', 'pair'],
+  grocery: ['kg', 'g', 'ltr', 'ml', 'pcs', 'dozen', 'pack', 'bag'],
+  clothing: ['meter', 'yard', 'pcs', 'pair', 'set', 'roll'],
+  mobile_shop: ['pcs', 'set', 'box'],
+  restaurant: ['plate', 'pcs', 'cup', 'glass', 'kg', 'ltr', 'serving'],
+  wholesale: ['carton', 'box', 'dozen', 'bag', 'kg', 'ltr', 'pcs', 'roll'],
+};
+export type { BizType };
 const MODULES: { key: ModKey; en: string; ur: string; hintEn: string; hintUr: string; soon?: boolean }[] = [
   { key: 'item_variants', en: 'Item variants (size/color/storage)', ur: 'آئٹم ورائٹی (سائز/رنگ/اسٹوریج)', hintEn: 'One product, many sizes or colors, each with its own stock', hintUr: 'ایک چیز، کئی سائز یا رنگ، ہر ایک کا الگ اسٹاک' },
   { key: 'serial_tracking', en: 'Serial/IMEI tracking', ur: 'سیریل/IMEI ٹریکنگ', hintEn: 'Every phone or device sold is tied to its IMEI', hintUr: 'ہر بکنے والا فون یا ڈیوائس اپنے IMEI سے جڑا رہتا ہے' },
@@ -93,6 +109,12 @@ export function SetupScreen() {
                 {TYPES.map((tp) => <option key={tp.v} value={tp.v}>{ur ? tp.ur : tp.en}</option>)}
               </select>
               <p className="s-help">{ur ? 'نیچے ماڈیولز کے مناسب ڈیفالٹ خود چن لیتا ہے۔' : 'Picks sensible module defaults below.'}</p>
+              {/* Same line the real setup screen shows (frontend setup.js #units-preview). */}
+              <p className="s-help" data-spot="setup.units" style={{ marginTop: 2 }}>
+                {ur
+                  ? `اشیاء اس سے بیچی جائیں گی: ${UNITS[f.type].join('، ')} (ڈیفالٹ: ${UNITS[f.type][0]})۔ ہر آئٹم پر کوئی اور یونٹ بھی لکھ سکتے ہیں۔`
+                  : `Items will be sold by: ${UNITS[f.type].join(', ')} (default: ${UNITS[f.type][0]}). You can still type any other unit per item.`}
+              </p>
             </div>
             <div>
               <label>{ur ? 'دکان کی کیٹیگری (آزاد تحریر)' : 'Shop category (free text)'}</label>

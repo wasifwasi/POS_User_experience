@@ -6,9 +6,9 @@ product is + choose a role. Each role gets a step-by-step walkthrough where ever
 *working simulation* of the real app (spotlight + narration + "try it" prompts).
 
 Roles / tours:
-- **Owner / Business Admin** — 59 steps, every screen.
+- **Owner / Business Admin** — 61 steps, every screen (incl. phone/tablet layout and the subscription banner).
 - **Cashier / Staff** — 18 steps, shows how permissions shape what staff see (cashier → manager).
-- **Installation & Setup** — 13 steps: data folder → licence → super-admin setup → first login.
+- **Installation & Setup** — 15 steps: data folder → licence → warning / grace / renew → super-admin setup (business type sets modules AND units) → first login.
 
 ## Run
 

@@ -26,7 +26,7 @@ const C = {
   madeFor: { en: 'Made for', ur: 'کن کے لیے' },
   types: [
     { en: 'Mall & brand outlets', ur: 'مال اور برانڈ آؤٹ لیٹس' }, { en: 'Mobile shops (IMEI)', ur: 'موبائل شاپ (IMEI)' }, { en: 'Clothing (sizes/colours)', ur: 'کپڑے (سائز/رنگ)' },
-    { en: 'Grocery (per kg)', ur: 'گروسری (فی کلو)' }, { en: 'Fabric (per meter)', ur: 'کپڑا (فی میٹر)' }, { en: 'Wholesale & distribution', ur: 'ہول سیل اور ڈسٹری بیوشن' }, { en: 'Multi-branch chains', ur: 'کئی برانچوں والے' },
+    { en: 'Grocery & general stores (kg / g / litre)', ur: 'گروسری اور جنرل اسٹور (کلو / گرام / لیٹر)' }, { en: 'Fabric (per meter)', ur: 'کپڑا (فی میٹر)' }, { en: 'Restaurants', ur: 'ریسٹورنٹ' }, { en: 'Wholesale & distribution', ur: 'ہول سیل اور ڈسٹری بیوشن' }, { en: 'Multi-branch chains', ur: 'کئی برانچوں والے' },
   ] as L[],
   quote: { en: '"No till, no float, no variance. It says: your drawer should have about Rs 31,550 in it."', ur: '"کوئی مشکل اصطلاح نہیں۔ یہ بس کہتی ہے: آپ کی دراز میں تقریباً 31,550 روپے ہونے چاہئیں۔"' },
   quoteSub: { en: 'Every screen speaks like a shopkeeper, not an accountant.', ur: 'ہر اسکرین دکاندار کی زبان بولتی ہے، اکاؤنٹنٹ کی نہیں۔' },
@@ -68,6 +68,10 @@ const FEATURES: { name: L; what: L; who: ('o' | 's')[] }[] = [
   { name: { en: 'Receipts & branding', ur: 'رسیدیں اور برانڈنگ' }, what: { en: '80mm / 58mm / A4, logo, colour, invoice title, NTN/STRN, footer & policy text, QR verification, white-label toggle.', ur: '80mm / 58mm / A4، لوگو، رنگ، انوائس عنوان، NTN/STRN، نیچے کا متن اور پالیسی، QR تصدیق، وائٹ لیبل۔' }, who: ['o'] },
   { name: { en: 'Backups, export, updates', ur: 'بیک اپ، ایکسپورٹ، اپڈیٹس' }, what: { en: 'Automatic + manual backups (30 days), restore on any PC, 10 CSV exports, one-click verified updates, movable data folder.', ur: 'خودکار + دستی بیک اپ (30 دن)، کسی بھی کمپیوٹر پر بحالی، 10 CSV ایکسپورٹ، ایک کلک تصدیق شدہ اپڈیٹ، منتقل ہونے والا ڈیٹا فولڈر۔' }, who: ['o'] },
   { name: { en: 'Multi-location', ur: 'ملٹی لوکیشن' }, what: { en: 'Each branch works offline and syncs to a combined head-office dashboard when online.', ur: 'ہر برانچ آف لائن چلتی ہے اور آن لائن ہوتے ہی ہیڈ آفس ڈیش بورڈ سے سِنک۔' }, who: ['o'] },
+  { name: { en: 'Units per business', ur: 'ہر کاروبار کے یونٹ' }, what: { en: 'Your business type sets how items are sold: meters and yards for cloth, kg / g / litre for grocery, cartons and dozens for wholesale, plates for restaurants — plus any unit you type.', ur: 'کاروبار کی قسم طے کرتی ہے کہ چیزیں کیسے بکیں: کپڑے کے لیے میٹر اور گز، گروسری کے لیے کلو / گرام / لیٹر، ہول سیل کے لیے کارٹن اور درجن، ریسٹورنٹ کے لیے پلیٹ — اور جو یونٹ آپ لکھیں۔' }, who: ['o', 's'] },
+  { name: { en: 'Phone & tablet', ur: 'فون اور ٹیبلٹ' }, what: { en: 'The same app fits a phone or tablet: slide-in menu, Items / Cart tabs on the register, finger-sized buttons, Charge pinned to the bottom.', ur: 'وہی ایپ فون یا ٹیبلٹ پر فٹ: سلائیڈ مینو، رجسٹر پر اشیاء / کارٹ ٹیب، انگلی کے سائز کے بٹن، "وصول کریں" نیچے جما ہوا۔' }, who: ['o', 's'] },
+  { name: { en: 'Subscription without lockouts', ur: 'سبسکرپشن، لاک کے بغیر' }, what: { en: 'Keys run 1, 6 or 12 months. A week\'s countdown before expiry, a week of grace after it (selling never stops), renew by pasting a new key inside the app.', ur: 'کی 1، 6 یا 12 ماہ۔ ختم ہونے سے ایک ہفتہ پہلے گنتی، بعد میں ایک ہفتہ مہلت (فروخت کبھی نہیں رکتی)، ایپ کے اندر نئی کی لگا کر تجدید۔' }, who: ['o'] },
+  { name: { en: 'Security', ur: 'سیکیورٹی' }, what: { en: 'Wrong password 8 times pauses the account for 15 minutes; every action carries the staff name; licence bound to your PC and verified offline.', ur: '8 بار غلط پاس ورڈ پر اکاؤنٹ 15 منٹ رُکتا ہے؛ ہر عمل عملے کے نام کے ساتھ؛ لائسنس آپ کے کمپیوٹر سے جڑا اور آف لائن تصدیق شدہ۔' }, who: ['o'] },
   { name: { en: 'Urdu + English', ur: 'اردو + انگریزی' }, what: { en: 'Full right-to-left Urdu interface, switchable per PC.', ur: 'مکمل دائیں سے بائیں اردو انٹرفیس، ہر کمپیوٹر پر الگ۔' }, who: ['o', 's'] },
 ];
 

@@ -1,5 +1,5 @@
 'use client';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useSim, L2 } from './SimContext';
 import { Ic } from './icons';
 import { BUSINESS } from '@/lib/demoData';
@@ -39,10 +39,56 @@ const SUBS: Partial<Record<SimScreen, { en: string; ur: string }>> = {
   settings: L2('Store, receipts, backups, updates', 'دکان، رسیدیں، بیک اپ، اپڈیٹس'),
 };
 
+/**
+ * Subscription countdown banner -- mirrors the real app's #subscription-banner
+ * (frontend/public/js/views/shell.js) exactly: amber "warning" in the last 7
+ * days before expiry, red "grace" for the 7 days after it. Selling keeps
+ * working under both; only "grace" pauses management actions. Driven by the
+ * step's scene so any screen can show it, because the real one sits above
+ * every page. Never a modal: the shop must keep working under it.
+ */
+function SubscriptionBanner({ phase, days }: { phase: 'warning' | 'grace'; days: number }) {
+  const { lang } = useSim();
+  const ur = lang === 'ur';
+  const [open, setOpen] = useState(false);
+  const [done, setDone] = useState(false);
+  const text = phase === 'grace'
+    ? (ur ? `سبسکرپشن ختم ہو گئی۔ ${days} دن کی مہلت باقی ہے -- فروخت جاری ہے، کچھ انتظامی آپشنز تجدید تک روک دیے گئے ہیں۔`
+          : `Subscription expired. ${days} day(s) of grace left -- sales still work, some management options are paused until you renew.`)
+    : (ur ? `آپ کی سبسکرپشن ${days} دن میں ختم ہو رہی ہے۔ حدود سے بچنے کے لیے ابھی تجدید کریں۔`
+          : `Your subscription ends in ${days} day(s). Renew now to avoid limits.`);
+  return (
+    <>
+      <div className={`s-sub-banner ${phase}`} data-spot="shell.sub-banner" role="status">
+        <span>{text}</span>
+        <button className="s-btn sm" data-spot="shell.sub-renew" onClick={() => { setOpen(true); setDone(false); }}>{ur ? 'تجدید کریں' : 'Renew'}</button>
+      </div>
+      {open && (
+        <div className="s-modal-bg" onClick={() => setOpen(false)}>
+          <div className="s-modal narrow" data-spot="shell.sub-dialog" role="dialog" onClick={(e) => e.stopPropagation()}>
+            <div className="s-modal-h"><h2>{ur ? 'اپنی سبسکرپشن کی تجدید کریں' : 'Renew your subscription'}</h2><button className="s-x" onClick={() => setOpen(false)}>✕</button></div>
+            <div className="s-modal-b">
+              <p className="s-muted" style={{ marginTop: 0, fontSize: 12.5 }}>{ur ? 'موصول ہونے والی نئی ایکٹیویشن کی درج کریں (1 ماہ، 6 ماہ یا سالانہ)۔ آپ کی دکان میں کوئی رکاوٹ نہیں آئے گی۔' : 'Paste the new activation key you received (1-month, 6-month or yearly). Your shop is not interrupted.'}</p>
+              <label>{ur ? 'ایکٹیویشن کی' : 'Activation key'}</label>
+              <input type="text" className="latin" defaultValue="" placeholder="XXXX-XXXX-XXXX-XXXX" style={{ fontFamily: 'ui-monospace, monospace', letterSpacing: '.06em' }} />
+              {done && <div className="s-alert success" style={{ marginTop: 10 }}>{ur ? 'تجدید ہو گئی۔ 16 ستمبر 2026 تک کارآمد۔' : 'Renewed. Valid until 16 Sep 2026.'}</div>}
+              <div className="s-row" style={{ marginTop: 16, justifyContent: 'flex-end' }}>
+                <button className="s-btn" onClick={() => setOpen(false)}>{ur ? 'منسوخ' : 'Cancel'}</button>
+                <button className="s-btn primary" onClick={() => setDone(true)}>{ur ? 'تجدید کریں' : 'Renew'}</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
 export function SimShell({ children, updateDot, supportDot }: { children: ReactNode; updateDot?: boolean; supportDot?: boolean }) {
-  const { lang, t, user, screen, can, isAdmin, modules, navigate } = useSim();
+  const { lang, t, user, screen, can, isAdmin, modules, navigate, scene } = useSim();
   const visible = NAV.filter((n) => (!n.adminOnly || isAdmin) && (!n.perm || can(n.perm)) && (!n.module || modules[n.module]));
   const initials = user.name.split(' ').map((s) => s[0]).join('').slice(0, 2).toUpperCase();
+  const sub = (scene as { subscription?: { phase: 'warning' | 'grace'; days: number } }).subscription;
   return (
     <>
       <aside className="s-sidebar" data-spot="shell.sidebar" aria-label="Sidebar">
@@ -65,6 +111,7 @@ export function SimShell({ children, updateDot, supportDot }: { children: ReactN
         <div className="s-sidebar-foot">v2.4.1 · {lang === 'ur' ? 'آف لائن محفوظ' : 'Offline-ready'}</div>
       </aside>
       <div className="s-main">
+        {sub && <SubscriptionBanner phase={sub.phase} days={sub.days} />}
         <header className="s-topbar">
           <div>
             <h1>{t(TITLES[screen] ?? L2('', ''))}</h1>

@@ -39,6 +39,14 @@
 .s-nav .dot { position: absolute; inset-inline-end: 10px; top: 50%; transform: translateY(-50%); width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 2px rgba(255,255,255,.6); }
 .s-sidebar-foot { font-size: 10.5px; opacity: .75; padding: 8px 10px 0; }
 .s-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+/* Subscription countdown banner -- sits above the topbar on every page,
+   mirroring the real app's .sub-banner. warning = amber (last 7 days),
+   grace = red (7 days after expiry, selling still works). */
+.s-sub-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 18px; font-size: 12.5px; font-weight: 600; flex-shrink: 0; border-bottom: 1px solid transparent; }
+.s-sub-banner.warning { background: var(--s-warn-soft); color: var(--s-warn-text); border-color: #fde68a; }
+.s-sub-banner.grace { background: var(--s-danger-soft); color: #991b1b; border-color: #fecaca; }
+.s-sub-banner .s-btn { flex-shrink: 0; background: var(--s-primary); color: var(--s-primary-c); border-color: transparent; }
+.s-sub-banner.grace .s-btn { background: var(--s-danger); }
 .s-topbar { height: 54px; display: flex; align-items: center; gap: 14px; padding: 0 18px; border-bottom: 1px solid var(--s-border); background: var(--s-surface); }
 .s-topbar h1 { font-size: 15px; }
 .s-topbar .sub { font-size: 11px; color: var(--s-muted); }

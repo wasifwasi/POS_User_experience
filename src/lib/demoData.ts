@@ -127,4 +127,9 @@ export const ACTIVITY = [
   { when: '2026-08-15 19:50', level: 'info', category: 'settings', msg: { en: 'Backup created (2.4 MB)', ur: 'بیک اپ بنایا گیا (2.4 MB)' }, by: 'ahmed' },
 ];
 
-export const BUSINESS = { name: 'Raza Mobile & Fashion', tagline: { en: 'Packages Mall · Shop G-14', ur: 'پیکجز مال · دکان G-14' }, phone: '042-3111-2222', ntn: '1234567-8', color: '#c2410c' };
+// type mirrors the real config.business_type -- it drives which units the
+// inventory form offers (see SetupScreen UNITS). The demo shop is a mobile
+// shop that also carries menswear, so it also sells fabric by the meter and
+// a little grocery by the kg -- those items use the form's "Other..." unit,
+// exactly as a real mobile_shop install would.
+export const BUSINESS = { name: 'Raza Mobile & Fashion', tagline: { en: 'Packages Mall · Shop G-14', ur: 'پیکجز مال · دکان G-14' }, phone: '042-3111-2222', ntn: '1234567-8', color: '#c2410c', type: 'mobile_shop' as const };
